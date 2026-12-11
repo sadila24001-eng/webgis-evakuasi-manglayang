@@ -1650,5 +1650,163 @@ switch(String(
 
 <!-- POLISH_END -->
 
+
+<!-- UPDATE_V2_START -->
+<style>
+
+.v2-source {
+    border-top: 1px solid #dce5e0;
+    margin-top: 10px;
+    padding: 10px;
+    background: #f0f5f2;
+    border-radius: 6px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.v2-source a {
+    color: #166534;
+}
+
+#webgis-version {
+    position: absolute;
+    right: 18px;
+    top: 10px;
+    font-size: 10px;
+    color: white;
+    background: #28745d;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+</style>
+
+<script>
+(function() {
+
+    if (typeof map === 'undefined') {
+        return;
+    }
+
+    var header = document.getElementById(
+        'manglayang-header'
+    );
+
+    if (header &&
+        !document.getElementById('webgis-version')) {
+
+        var version = document.createElement('span');
+
+        version.id = 'webgis-version';
+        version.textContent = 'WEBGIS V2';
+
+        header.appendChild(version);
+    }
+
+    map.on('popupopen', function(e) {
+
+        var source = e.popup._source;
+
+        if (!source || !source.feature) {
+            return;
+        }
+
+        var p = source.feature.properties || {};
+
+        if (!('sumber_info' in p)) {
+            return;
+        }
+
+        var popup = e.popup.getElement();
+
+        if (!popup) {
+            return;
+        }
+
+        var content = popup.querySelector(
+            '.leaflet-popup-content'
+        );
+
+        if (!content ||
+            content.querySelector('.v2-source')) {
+            return;
+        }
+
+        var box = document.createElement('div');
+
+        box.className = 'v2-source';
+
+        var title = document.createElement('strong');
+
+        title.textContent = 'SUMBER INFORMASI';
+        box.appendChild(title);
+
+        var sources = String(
+            p.sumber_info || ''
+        ).split(';');
+
+        var validSource = false;
+
+        sources.forEach(function(s) {
+
+            s = s.trim();
+
+            if (!/^https?:[/][/]/i.test(s)) {
+                return;
+            }
+
+            validSource = true;
+
+            var row = document.createElement('p');
+
+            var link = document.createElement('a');
+
+            link.href = s;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = s;
+
+            row.appendChild(link);
+            box.appendChild(row);
+        });
+
+        if (!validSource) {
+
+            var note = document.createElement('p');
+
+            note.textContent =
+                'Sumber belum dicatat atau diverifikasi ulang.';
+
+            box.appendChild(note);
+        }
+
+        var tanggal = document.createElement('p');
+
+        tanggal.textContent =
+            'Tanggal pembaruan atribut: ' +
+            (p.tgl_cek || 'Belum dicatat');
+
+        box.appendChild(tanggal);
+
+        var warning = document.createElement('p');
+
+        warning.textContent =
+            'Informasi akademik. Konfirmasi kontak, ' +
+            'layanan dan kesiapan fasilitas sebelum digunakan.';
+
+        box.appendChild(warning);
+
+        content.appendChild(box);
+
+        e.popup.update();
+
+    });
+
+    console.log('WEBGIS V2 AKTIF');
+
+})();
+</script>
+<!-- UPDATE_V2_END -->
+
 </body>
 </html>
