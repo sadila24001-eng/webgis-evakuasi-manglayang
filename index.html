@@ -1808,5 +1808,65 @@ switch(String(
 </script>
 <!-- UPDATE_V2_END -->
 
-</body>
+
+<!-- HOVER_START -->
+
+<script>
+(function() {
+
+    function activateHover(layer) {
+
+        if (layer.eachLayer) {
+            layer.eachLayer(activateHover);
+        }
+
+        if (!layer.feature || !layer.getPopup) {
+            return;
+        }
+
+        if (!layer.getPopup()) {
+            return;
+        }
+
+        if (layer._hoverActivated) {
+            return;
+        }
+
+        layer._hoverActivated = true;
+
+        layer.on('mouseover', function(e) {
+
+            if (e.latlng) {
+                this.getPopup().setLatLng(e.latlng);
+            }
+
+            this.openPopup();
+        });
+
+        layer.on('mouseout', function() {
+            this.closePopup();
+        });
+    }
+
+    setTimeout(function() {
+
+        if (typeof map === 'undefined') {
+            return;
+        }
+
+        map.eachLayer(activateHover);
+
+        map.on('layeradd', function(e) {
+            activateHover(e.layer);
+        });
+
+        console.log('HOVER POPUP AKTIF');
+
+    }, 1000);
+
+})();
+</script>
+
+<!-- HOVER_END -->
+\n</body>
 </html>
